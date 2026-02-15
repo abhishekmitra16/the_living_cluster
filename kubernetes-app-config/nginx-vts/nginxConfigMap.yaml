@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-metrics-config
+data:
+  nginx.conf: |
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        server {
+            listen 80;
+
+            location /metrics {
+                # Enable stub_status module
+                stub_status on;
+
+                # Optionally restrict access to the metrics endpoint
+                # allow 127.0.0.1;
+                # deny all;
+            }
+
+            location / {
+                root /usr/share/nginx/html;
+                index index.html index.htm;
+            }
+        }
+    }

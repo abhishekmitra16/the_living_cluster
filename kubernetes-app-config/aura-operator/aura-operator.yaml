@@ -1,0 +1,86 @@
+# aura-operator.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aura-operator
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aura-operator
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aura-operator
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: aura-operator
+subjects:
+- kind: ServiceAccount
+  name: aura-operator
+  namespace: default
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aura-operator
+  labels:
+    app: aura-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aura-operator
+  template:
+    metadata:
+      labels:
+        app: aura-operator
+    spec:
+      serviceAccountName: aura-operator
+      containers:
+      - name: operator
+        image: aura-operator:latest  
+        imagePullPolicy: IfNotPresent # Important for local images
+        ports:
+        - containerPort: 8000        # CRITICAL: Exposes the metrics port
+          name: metrics
+        # Resource limits
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+        # liveness probe on the metrics endpoint
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: metrics
+          initialDelaySeconds: 30
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aura-operator-metrics
+  labels:
+    app: aura-operator-metrics  # This label is targeted by the ServiceMonitor
+spec:
+  ports:
+  - port: 8000           
+    targetPort: metrics  # Name of the port in the Pod 
+    name: metrics
+  selector:
+    app: aura-operator   # MUST match the label on the Pod template
+  type: ClusterIP 

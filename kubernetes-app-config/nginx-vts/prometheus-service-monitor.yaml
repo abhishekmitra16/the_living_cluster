@@ -1,0 +1,15 @@
+# ServiceMonitor for Prometheus to scrape metrics from our NGINX VTS exporter
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nginx-vts-app-monitor
+  labels:
+    release: prometheus 
+spec:
+  selector:
+    matchLabels:
+      app: nginx-vts-app 
+  endpoints:
+  - port: metrics 
+    interval: 15s
+    path: /metrics 

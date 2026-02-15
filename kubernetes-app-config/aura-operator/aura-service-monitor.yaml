@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aura-operator-monitor
+  labels:
+    release: prometheus  # This label MUST match Prometheus's serviceMonitorSelector
+spec:
+  selector:
+    matchLabels:
+      app: aura-operator-metrics  # Finds the Service created for metrics
+  endpoints:
+  - port: metrics        # References the named port in the Service
+    interval: 15s
+    path: /metrics  
