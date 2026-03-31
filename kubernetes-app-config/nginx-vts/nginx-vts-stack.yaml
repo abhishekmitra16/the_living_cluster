@@ -1,4 +1,4 @@
-# nginx-vts-stack.yaml 
+# nginx-vts-stack.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,35 +16,35 @@ spec:
         app: nginx-vts-app
     spec:
       containers:
-      # Container 1: Custom NGINX with VTS module
-      - name: nginx
-        image: nginx-with-vts:latest 
-        ports:
-        - containerPort: 80
-        imagePullPolicy: IfNotPresent # Important for local images
-        volumeMounts:
-        - name: nginx-config
-          mountPath: /etc/nginx/nginx.conf
-          subPath: nginx.conf
-        resources:
-          requests:
-            memory: "64Mi"
-            cpu: "50m"
-      # Container 2: The official VTS Prometheus exporter
-      - name: exporter
-        image: sophos/nginx-vts-exporter:latest
-        args:
-          - '-nginx.scrape_uri=http://localhost/status/format/json'
-        ports:
-        - containerPort: 9913
-        resources:
-          requests:
-            memory: "32Mi"
-            cpu: "10m"
+        # Container 1: Custom NGINX with VTS module
+        - name: nginx
+          image: nginx-with-vts:latest
+          ports:
+            - containerPort: 80
+          imagePullPolicy: IfNotPresent # Important for local images
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+        # Container 2: The official VTS Prometheus exporter
+        - name: exporter
+          image: sophos/nginx-vts-exporter:latest
+          args:
+            - "-nginx.scrape_uri=http://localhost/status/format/json"
+          ports:
+            - containerPort: 9913
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "10m"
       volumes:
-      - name: nginx-config
-        configMap:
-          name: nginx-vts-config
+        - name: nginx-config
+          configMap:
+            name: nginx-vts-config
 
 ---
 apiVersion: v1
@@ -96,9 +96,9 @@ spec:
   selector:
     app: nginx-vts-app
   ports:
-  - name: web
-    port: 80
-    targetPort: 80
-  - name: metrics 
-    port: 9913
-    targetPort: 9913
+    - name: web
+      port: 80
+      targetPort: 80
+    - name: metrics
+      port: 9913
+      targetPort: 9913
